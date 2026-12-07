@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,6 +22,13 @@ if not SECRET_KEY:
         raise RuntimeError('DJANGO_SECRET_KEY environment variable is required when DEBUG is False.')
 
 ALLOWED_HOSTS = _get_list_env('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+for env_host in (
+    os.environ.get('VERCEL_URL', '').strip(),
+    os.environ.get('VERCEL_PROJECT_PRODUCTION_URL', '').strip(),
+    os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip(),
+):
+    if env_host and env_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(env_host)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -74,6 +81,10 @@ DB_ENGINE = os.environ.get('DB_ENGINE', 'django.db.backends.postgresql')
 
 if DATABASE_URL:
     parsed_db = urlparse(DATABASE_URL)
+    query_params = parse_qs(parsed_db.query)
+    db_options = {}
+    if 'sslmode' in query_params and query_params['sslmode']:
+        db_options['sslmode'] = query_params['sslmode'][0]
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -83,6 +94,7 @@ if DATABASE_URL:
             'HOST': parsed_db.hostname or 'localhost',
             'PORT': str(parsed_db.port or 5432),
             'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+            'OPTIONS': db_options,
         }
     }
 elif DB_ENGINE == 'django.db.backends.sqlite3':
