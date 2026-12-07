@@ -31,7 +31,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
     }
 
     let active = true;
-    generateBrandedQrPngDataUrl(trimmedUrl, 512)
+    generateBrandedQrPngDataUrl(trimmedUrl, 1024)
       .then((dataUrl) => {
         if (active) {
           setPreviewPngUrl(dataUrl);
@@ -143,14 +143,14 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
                 <img
                   src={displayedPreviewUrl}
                   alt="Aveon Infotech PSG Products 2026 Registration QR Code"
-                  className="h-64 w-64 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-white p-2 object-contain"
+                  className="h-72 w-72 sm:h-80 sm:w-80 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-white p-2 object-contain"
                 />
                 <p className="max-w-xs break-all text-xs text-[var(--color-text-muted)]">
-                  {targetUrl.trim()}
+                  {trimmedUrl}
                 </p>
               </div>
             ) : (
-              <div className="flex h-64 w-64 items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-muted)]">
+              <div className="flex h-72 w-72 sm:h-80 sm:w-80 items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-muted)]">
                 <div className="flex flex-col items-center gap-2 px-4">
                   <QrCode className="h-10 w-10" aria-hidden="true" />
                   <span className="text-xs">

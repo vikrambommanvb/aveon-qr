@@ -2,6 +2,14 @@ import QRCode from 'qrcode';
 import aveonSymbolUrl from '../assets/aveon-symbol.png';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1']);
+const QUIET_ZONE_MODULES = 4;
+
+interface SymbolMetrics {
+  drawW: number;
+  drawH: number;
+  drawX: number;
+  drawY: number;
+}
 
 export function validatePublicQrUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
@@ -57,87 +65,165 @@ async function getSymbolBase64DataUrl(): Promise<{
   };
 }
 
+function isProtectedFinderOrTiming(row: number, col: number, count: number): boolean {
+  if (row <= 8 && col <= 8) return true;
+  if (row <= 8 && col >= count - 9) return true;
+  if (row >= count - 9 && col <= 8) return true;
+  if (row === 6 || col === 6) return true;
+  return false;
+}
+
+/**
+ * Determines whether a QR module falls inside the V-contoured central knockout
+ * tailored to the Aveon V-shaped symbol so surrounding modules remain whole squares.
+ */
+function isInsideVKnockout(
+  row: number,
+  col: number,
+  moduleCount: number,
+  symbolWidthModules: number,
+  symbolHeightModules: number
+): boolean {
+  if (isProtectedFinderOrTiming(row, col, moduleCount)) {
+    return false;
+  }
+
+  const center = (moduleCount - 1) / 2;
+  const symbolTop = center - symbolHeightModules / 2;
+  const symbolBottom = center + symbolHeightModules / 2;
+
+  const padTop = 0.85;
+  const padBottom = 0.95;
+  const padSide = 1.05;
+
+  const zoneTop = symbolTop - padTop;
+  const zoneBottom = symbolBottom + padBottom;
+
+  if (row < zoneTop || row > zoneBottom) {
+    return false;
+  }
+
+  const t = Math.max(0, Math.min(1, (row - symbolTop) / symbolHeightModules));
+  const topHalfWidth = symbolWidthModules / 2 + padSide;
+  const tipHalfWidth = 1.35;
+  const halfWidthAtRow =
+    row < symbolTop
+      ? topHalfWidth
+      : topHalfWidth * (1 - t) + tipHalfWidth * t;
+
+  return Math.abs(col - center) <= halfWidthAtRow;
+}
+
+function computeSymbolMetrics(
+  totalSizePx: number,
+  moduleCount: number,
+  aspect: number
+): {
+  moduleSize: number;
+  symbolWidthModules: number;
+  symbolHeightModules: number;
+  metrics: SymbolMetrics;
+} {
+  const totalGridModules = moduleCount + QUIET_ZONE_MODULES * 2;
+  const moduleSize = totalSizePx / totalGridModules;
+
+  const symbolWidthModules = Math.max(5.4, Math.min(8.4, moduleCount * 0.22));
+  const symbolHeightModules = symbolWidthModules / aspect;
+
+  const drawW = symbolWidthModules * moduleSize;
+  const drawH = symbolHeightModules * moduleSize;
+  const drawX = (totalSizePx - drawW) / 2;
+  const drawY = (totalSizePx - drawH) / 2 - moduleSize * 0.12;
+
+  return {
+    moduleSize,
+    symbolWidthModules,
+    symbolHeightModules,
+    metrics: { drawW, drawH, drawX, drawY },
+  };
+}
+
 export async function generateBrandedQrPngDataUrl(
   url: string,
   size = 1024
 ): Promise<string> {
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'H' });
+  const moduleCount = qr.modules.size;
+  const symbolImg = await loadImage(aveonSymbolUrl);
+  const aspect = symbolImg.naturalWidth / symbolImg.naturalHeight;
+
+  const { moduleSize, symbolWidthModules, symbolHeightModules, metrics } =
+    computeSymbolMetrics(size, moduleCount, aspect);
+
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-
-  await QRCode.toCanvas(canvas, url, {
-    width: size,
-    margin: 4,
-    errorCorrectionLevel: 'H',
-    color: {
-      dark: '#000000',
-      light: '#ffffff',
-    },
-  });
-
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     throw new Error('Canvas 2D context unavailable.');
   }
 
-  const symbolImg = await loadImage(aveonSymbolUrl);
-
-  // Keep white contrast box around ~20% of total QR size (safe for EC level H)
-  const boxSize = Math.round(size * 0.21);
-  const boxX = Math.round((size - boxSize) / 2);
-  const boxY = Math.round((size - boxSize) / 2);
-  const padding = Math.round(boxSize * 0.14);
-
   ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, boxSize, boxSize, Math.round(size * 0.015));
-  ctx.fill();
+  ctx.fillRect(0, 0, size, size);
 
-  const maxSymbolArea = boxSize - padding * 2;
-  const aspect = symbolImg.naturalWidth / symbolImg.naturalHeight;
-  const drawW = aspect >= 1 ? maxSymbolArea : Math.round(maxSymbolArea * aspect);
-  const drawH = aspect >= 1 ? Math.round(maxSymbolArea / aspect) : maxSymbolArea;
-  const drawX = Math.round((size - drawW) / 2);
-  const drawY = Math.round((size - drawH) / 2);
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < moduleCount; r++) {
+    for (let c = 0; c < moduleCount; c++) {
+      if (!qr.modules.get(r, c)) continue;
+      if (isInsideVKnockout(r, c, moduleCount, symbolWidthModules, symbolHeightModules)) {
+        continue;
+      }
 
-  ctx.drawImage(symbolImg, drawX, drawY, drawW, drawH);
+      const x0 = Math.round((c + QUIET_ZONE_MODULES) * moduleSize);
+      const y0 = Math.round((r + QUIET_ZONE_MODULES) * moduleSize);
+      const x1 = Math.round((c + 1 + QUIET_ZONE_MODULES) * moduleSize);
+      const y1 = Math.round((r + 1 + QUIET_ZONE_MODULES) * moduleSize);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+  }
+
+  ctx.drawImage(
+    symbolImg,
+    metrics.drawX,
+    metrics.drawY,
+    metrics.drawW,
+    metrics.drawH
+  );
 
   return canvas.toDataURL('image/png');
 }
 
 export async function generateBrandedQrSvg(url: string): Promise<string> {
-  const rawSvg = await QRCode.toString(url, {
-    type: 'svg',
-    margin: 4,
-    errorCorrectionLevel: 'H',
-    color: {
-      dark: '#000000',
-      light: '#ffffff',
-    },
-  });
-
-  const viewBoxMatch = rawSvg.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);
-  const vbWidth = viewBoxMatch ? Number(viewBoxMatch[1]) : 41;
-  const vbHeight = viewBoxMatch ? Number(viewBoxMatch[2]) : 41;
-
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'H' });
+  const moduleCount = qr.modules.size;
+  const totalGridModules = moduleCount + QUIET_ZONE_MODULES * 2;
   const { dataUrl, width, height } = await getSymbolBase64DataUrl();
-
-  const boxSize = vbWidth * 0.21;
-  const boxX = (vbWidth - boxSize) / 2;
-  const boxY = (vbHeight - boxSize) / 2;
-  const padding = boxSize * 0.14;
-  const maxSymbolArea = boxSize - padding * 2;
   const aspect = width / height;
-  const drawW = aspect >= 1 ? maxSymbolArea : maxSymbolArea * aspect;
-  const drawH = aspect >= 1 ? maxSymbolArea / aspect : maxSymbolArea;
-  const drawX = (vbWidth - drawW) / 2;
-  const drawY = (vbHeight - drawH) / 2;
-  const radius = vbWidth * 0.015;
 
-  const overlay = [
-    `<rect x="${boxX.toFixed(2)}" y="${boxY.toFixed(2)}" width="${boxSize.toFixed(2)}" height="${boxSize.toFixed(2)}" rx="${radius.toFixed(2)}" fill="#ffffff"/>`,
-    `<image href="${dataUrl}" x="${drawX.toFixed(2)}" y="${drawY.toFixed(2)}" width="${drawW.toFixed(2)}" height="${drawH.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`,
+  const { symbolWidthModules, symbolHeightModules, metrics } = computeSymbolMetrics(
+    totalGridModules,
+    moduleCount,
+    aspect
+  );
+
+  const pathParts: string[] = [];
+  for (let r = 0; r < moduleCount; r++) {
+    for (let c = 0; c < moduleCount; c++) {
+      if (!qr.modules.get(r, c)) continue;
+      if (isInsideVKnockout(r, c, moduleCount, symbolWidthModules, symbolHeightModules)) {
+        continue;
+      }
+      const x = c + QUIET_ZONE_MODULES;
+      const y = r + QUIET_ZONE_MODULES;
+      pathParts.push(`M${x} ${y}h1v1h-1z`);
+    }
+  }
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalGridModules} ${totalGridModules}" shape-rendering="crispEdges">`,
+    `<rect width="${totalGridModules}" height="${totalGridModules}" fill="#ffffff"/>`,
+    `<path fill="#000000" d="${pathParts.join('')}"/>`,
+    `<image href="${dataUrl}" x="${metrics.drawX.toFixed(3)}" y="${metrics.drawY.toFixed(3)}" width="${metrics.drawW.toFixed(3)}" height="${metrics.drawH.toFixed(3)}" preserveAspectRatio="xMidYMid meet"/>`,
+    `</svg>`,
   ].join('');
-
-  return rawSvg.replace('</svg>', `${overlay}</svg>`);
 }
