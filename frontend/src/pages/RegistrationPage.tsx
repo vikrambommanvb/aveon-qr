@@ -234,19 +234,14 @@ export function RegistrationPage() {
             className="rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-7"
           >
             {/* Card Header */}
-            <div className="mb-5 flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-input)] bg-[var(--color-surface-selected)] text-[var(--color-brand-accent)]">
-                <User className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold leading-snug text-[var(--color-text-primary)] sm:text-xl">
-                  Registration details
-                </h2>
-                <p className="text-xs text-[var(--color-text-muted)] sm:text-[13px]">
-                  Fields marked <span className="text-[var(--color-error)]">*</span> are
-                  required.
-                </p>
-              </div>
+            <div className="mb-5">
+              <h2 className="text-lg font-bold leading-snug text-[var(--color-text-primary)] sm:text-xl">
+                Registration details
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-[13px]">
+                Fields marked <span className="text-[var(--color-error)]">*</span> are
+                required.
+              </p>
             </div>
 
             {submitError && (
@@ -363,21 +358,48 @@ export function RegistrationPage() {
                 )}
               </fieldset>
 
-              {/* Conditional Input when Other Services is selected */}
+              {/* Conditional Textarea when Other Services is selected */}
               {formState.selectedService === 'other-services' && (
-                <FormField
-                  id="customService"
-                  label="Please specify the service you're interested in"
-                  required
-                  inputRadius="input"
-                  type="text"
-                  placeholder="e.g. IT consulting, cloud solutions"
-                  value={formState.customService}
-                  onChange={(e) =>
-                    updateState({ ...formState, customService: e.target.value })
-                  }
-                  error={errors.customService}
-                />
+                <div className="flex flex-col gap-1.5 pt-0.5">
+                  <label
+                    htmlFor="customService"
+                    className="text-sm font-semibold text-[var(--color-text-primary)]"
+                  >
+                    Please specify the service you&apos;re interested in
+                    <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+
+                  <textarea
+                    id="customService"
+                    rows={3}
+                    maxLength={255}
+                    required
+                    aria-invalid={Boolean(errors.customService)}
+                    aria-describedby={errors.customService ? 'customService-error' : undefined}
+                    placeholder="e.g. IT consulting, cloud solutions"
+                    value={formState.customService}
+                    onChange={(e) =>
+                      updateState({ ...formState, customService: e.target.value })
+                    }
+                    className={`w-full rounded-[var(--radius-input)] border bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] break-words transition-colors focus:outline-none ${
+                      errors.customService
+                        ? 'border-[var(--color-error)] focus:border-[var(--color-error)]'
+                        : 'border-[var(--color-border)] focus:border-[var(--color-border-focus)]'
+                    }`}
+                  />
+
+                  {errors.customService && (
+                    <p
+                      id="customService-error"
+                      role="alert"
+                      className="text-xs font-medium text-[var(--color-error)]"
+                    >
+                      {errors.customService}
+                    </p>
+                  )}
+                </div>
               )}
 
               {/* Additional Notes */}
@@ -401,7 +423,7 @@ export function RegistrationPage() {
                   onChange={(e) =>
                     updateState({ ...formState, additionalNotes: e.target.value })
                   }
-                  className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-border-focus)] focus:outline-none"
+                  className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] break-words transition-colors focus:border-[var(--color-border-focus)] focus:outline-none"
                 />
 
                 <div className="text-right text-xs text-[var(--color-text-muted)]">

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Globe, Phone } from 'lucide-react';
 import aveonInfotechLogo from '../../assets/aveon-infotech-logo.png';
 import psgProductsLogo from '../../assets/psg-products-logo.png';
 import { COMPANY_INFO } from '../../data/event';
@@ -39,8 +40,35 @@ export function PageShell({ children }: PageShellProps) {
         {children}
       </main>
 
-      <footer className="py-5 text-center text-xs text-[var(--color-text-muted)]">
-        Products of PSG Products • {COMPANY_INFO.name}
+      <footer className="mt-4 w-full border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
+        <div className="mx-auto flex w-full max-w-[540px] flex-col items-center gap-2 px-4 py-5 text-center sm:max-w-[560px] sm:px-6">
+          <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+            Aveon Infotech Private Limited - CBE
+          </p>
+
+          {/* Complete company address to be added later */}
+          <div className="min-h-[1rem]" aria-hidden="true" />
+
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--color-text-secondary)]">
+            <a
+              href="http://www.aveoninfotech.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--color-brand-accent)]"
+            >
+              <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--color-brand-accent)]" aria-hidden="true" />
+              <span>www.aveoninfotech.com</span>
+            </a>
+
+            <a
+              href="tel:8754006483"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--color-brand-accent)]"
+            >
+              <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--color-brand-accent)]" aria-hidden="true" />
+              <span>87540 06483</span>
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   );
