@@ -29,8 +29,6 @@ class Visitor(models.Model):
     full_name = models.CharField(max_length=150)
     mobile_number = models.CharField(max_length=20)
     email = models.EmailField()
-    company = models.CharField(max_length=150, blank=True, default='')
-    designation = models.CharField(max_length=150, blank=True, default='')
     custom_service = models.CharField(max_length=255, blank=True, default='')
     enquiry_message = models.TextField(blank=True, default='')
     consent_given = models.BooleanField(default=False)

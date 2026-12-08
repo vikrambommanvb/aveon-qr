@@ -18,8 +18,8 @@ class VisitorServiceInterestInline(admin.TabularInline):
 
 @admin.register(Visitor)
 class VisitorAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'mobile_number', 'email', 'company', 'consent_given', 'created_at')
+    list_display = ('full_name', 'mobile_number', 'email', 'consent_given', 'created_at')
     list_filter = ('consent_given', 'created_at')
-    search_fields = ('full_name', 'mobile_number', 'email', 'company', 'designation')
+    search_fields = ('full_name', 'mobile_number', 'email', 'custom_service')
     readonly_fields = ('created_at', 'submission_token')
     inlines = [VisitorServiceInterestInline]

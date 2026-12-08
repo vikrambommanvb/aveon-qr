@@ -36,8 +36,6 @@ def _filter_visitors(
             Q(full_name__icontains=term)
             | Q(email__icontains=term)
             | Q(mobile_number__icontains=term)
-            | Q(company__icontains=term)
-            | Q(designation__icontains=term)
             | Q(custom_service__icontains=term)
             | Q(enquiry_message__icontains=term)
             | Q(services__name__icontains=term)
@@ -245,8 +243,6 @@ def admin_visitor_export_csv(request):
         'Full Name',
         'Mobile Number',
         'Email',
-        'Company',
-        'Designation',
         'Interested Services',
         'Specified Service',
         'Additional Notes / Enquiry',
@@ -263,8 +259,6 @@ def admin_visitor_export_csv(request):
             visitor.full_name,
             visitor.mobile_number,
             visitor.email,
-            visitor.company,
-            visitor.designation,
             services_list,
             visitor.custom_service,
             visitor.enquiry_message,

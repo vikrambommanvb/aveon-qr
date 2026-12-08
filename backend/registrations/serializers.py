@@ -20,8 +20,6 @@ class AdminVisitorSerializer(serializers.ModelSerializer):
             'full_name',
             'mobile_number',
             'email',
-            'company',
-            'designation',
             'custom_service',
             'enquiry_message',
             'consent_given',
@@ -34,8 +32,6 @@ class VisitorRegistrationSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
     mobile_number = serializers.CharField(max_length=20)
     email = serializers.EmailField()
-    company = serializers.CharField(max_length=150, required=False, allow_blank=True, default='')
-    designation = serializers.CharField(max_length=150, required=False, allow_blank=True, default='')
     custom_service = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
     enquiry_message = serializers.CharField(required=False, allow_blank=True, default='')
     consent_given = serializers.BooleanField()
@@ -110,8 +106,6 @@ class VisitorRegistrationSerializer(serializers.Serializer):
                 full_name=validated_data['full_name'],
                 mobile_number=validated_data['mobile_number'],
                 email=validated_data['email'],
-                company=validated_data.get('company', '').strip(),
-                designation=validated_data.get('designation', '').strip(),
                 custom_service=custom_service,
                 enquiry_message=formatted_enquiry,
                 consent_given=validated_data['consent_given'],
