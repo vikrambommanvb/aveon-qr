@@ -41,15 +41,14 @@ export function PageShell({ children }: PageShellProps) {
       </main>
 
       <footer className="mt-4 w-full border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
-        <div className="mx-auto flex w-full max-w-[540px] flex-col items-center gap-2 px-4 py-5 text-center sm:max-w-[560px] sm:px-6">
+        <div className="mx-auto flex w-full max-w-[540px] flex-col items-center gap-2 px-4 py-4 text-center sm:max-w-[560px] sm:px-6">
           <p className="text-sm font-semibold text-[var(--color-text-primary)]">
             Aveon Infotech Private Limited - CBE
           </p>
 
-          {/* Complete company address to be added later */}
-          <div className="min-h-[1rem]" aria-hidden="true" />
+          {/* Complete company address can be added here when ready */}
 
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--color-text-secondary)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-[var(--color-text-secondary)]">
             <a
               href="http://www.aveoninfotech.com"
               target="_blank"
