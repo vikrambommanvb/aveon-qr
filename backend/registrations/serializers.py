@@ -22,6 +22,7 @@ class AdminVisitorSerializer(serializers.ModelSerializer):
             'email',
             'company',
             'designation',
+            'custom_service',
             'enquiry_message',
             'consent_given',
             'created_at',
@@ -35,6 +36,7 @@ class VisitorRegistrationSerializer(serializers.Serializer):
     email = serializers.EmailField()
     company = serializers.CharField(max_length=150, required=False, allow_blank=True, default='')
     designation = serializers.CharField(max_length=150, required=False, allow_blank=True, default='')
+    custom_service = serializers.CharField(max_length=255, required=False, allow_blank=True, default='')
     enquiry_message = serializers.CharField(required=False, allow_blank=True, default='')
     consent_given = serializers.BooleanField()
     service_slugs = serializers.ListField(
@@ -75,6 +77,16 @@ class VisitorRegistrationSerializer(serializers.Serializer):
             )
         return unique_slugs
 
+    def validate(self, attrs: dict) -> dict:
+        service_slugs = attrs.get('service_slugs', [])
+        custom_service = attrs.get('custom_service', '').strip()
+        if 'other-services' in service_slugs and not custom_service:
+            raise serializers.ValidationError({
+                'custom_service': "Please specify the service you're interested in."
+            })
+        attrs['custom_service'] = custom_service
+        return attrs
+
     def create(self, validated_data: dict) -> Visitor:
         submission_token = validated_data.get('submission_token')
         if submission_token:
@@ -84,6 +96,14 @@ class VisitorRegistrationSerializer(serializers.Serializer):
 
         service_slugs = validated_data.pop('service_slugs')
         services = list(Service.objects.filter(slug__in=service_slugs, is_active=True))
+        custom_service = validated_data.get('custom_service', '').strip()
+        notes = validated_data.get('enquiry_message', '').strip()
+        if custom_service and notes:
+            formatted_enquiry = f'Specified Service: {custom_service}\n\n{notes}'
+        elif custom_service:
+            formatted_enquiry = f'Specified Service: {custom_service}'
+        else:
+            formatted_enquiry = notes
 
         with transaction.atomic():
             visitor = Visitor.objects.create(
@@ -92,7 +112,8 @@ class VisitorRegistrationSerializer(serializers.Serializer):
                 email=validated_data['email'],
                 company=validated_data.get('company', '').strip(),
                 designation=validated_data.get('designation', '').strip(),
-                enquiry_message=validated_data.get('enquiry_message', '').strip(),
+                custom_service=custom_service,
+                enquiry_message=formatted_enquiry,
                 consent_given=validated_data['consent_given'],
                 submission_token=submission_token,
             )

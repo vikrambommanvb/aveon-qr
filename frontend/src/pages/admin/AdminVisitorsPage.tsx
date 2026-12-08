@@ -16,16 +16,20 @@ import {
 } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { VisitorDetailModal } from '../../components/admin/VisitorDetailModal';
-import { formatVisitorDate } from '../../utils/date';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { AVEON_SERVICES } from '../../data/event';
 import type { ServiceCategory } from '../../types/registration';
+import { formatVisitorDate } from '../../utils/date';
 
 interface AdminVisitorsPageProps {
   user?: AdminUser;
 }
 
 const PAGE_SIZE = 20;
+
+const SERVICE_FILTER_OPTIONS = [
+  { id: 'software-development', label: 'Software Development' },
+  { id: 'other-services', label: 'Other Services' },
+];
 
 export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -92,10 +96,10 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
     };
   }, [debouncedSearch, activeCategory, activeService, sortParam, page, refreshKey]);
 
-  const activeServiceObj = AVEON_SERVICES.find((s) => s.id === activeService);
+  const activeServiceObj = SERVICE_FILTER_OPTIONS.find((s) => s.id === activeService);
 
   const headingTitle = activeServiceObj
-    ? activeServiceObj.name
+    ? activeServiceObj.label
     : activeCategory === 'BUILD'
       ? 'BUILD Services Visitors'
       : activeCategory === 'OPERATIONS'
@@ -169,7 +173,10 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
               {headingTitle}
             </h1>
             <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
-              Showing <span className="font-semibold text-[var(--color-text-primary)]">{filteredCount}</span>{' '}
+              Showing{' '}
+              <span className="font-semibold text-[var(--color-text-primary)]">
+                {filteredCount}
+              </span>{' '}
               {filteredCount === 1 ? 'visitor' : 'visitors'}
               {hasFilters ? ` (out of ${totalCount} total unique visitors)` : ''}.
             </p>
@@ -225,7 +232,7 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
               <input
                 type="search"
                 aria-label="Search visitors"
-                placeholder="Search name, mobile, email, company..."
+                placeholder="Search name, mobile, email, service, notes..."
                 value={searchInput}
                 onChange={(e) => {
                   setIsLoading(true);
@@ -243,9 +250,9 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
                 className="min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-border-focus)] focus:outline-none"
               >
                 <option value="">All Services</option>
-                {AVEON_SERVICES.map((s) => (
+                {SERVICE_FILTER_OPTIONS.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.category} — {s.name}
+                    {s.label}
                   </option>
                 ))}
               </select>
@@ -279,12 +286,12 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Mobile</th>
-                  <th className="px-4 py-3">Email</th>
-                  <th className="px-4 py-3">Company</th>
-                  <th className="px-4 py-3">Designation</th>
-                  <th className="px-4 py-3">Interested Services</th>
+                  <th className="px-4 py-3">Full Name</th>
+                  <th className="px-4 py-3">Mobile Number</th>
+                  <th className="px-4 py-3">Email Address</th>
+                  <th className="px-4 py-3">Interested Service</th>
+                  <th className="px-4 py-3">Specified Service</th>
+                  <th className="px-4 py-3">Additional Notes</th>
                   <th className="px-4 py-3">Registration Date</th>
                 </tr>
               </thead>
@@ -325,12 +332,6 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
                       <td className="px-4 py-3.5 align-top text-[var(--color-text-secondary)]">
                         {visitor.email}
                       </td>
-                      <td className="px-4 py-3.5 align-top text-[var(--color-text-secondary)]">
-                        {visitor.company || '—'}
-                      </td>
-                      <td className="px-4 py-3.5 align-top text-[var(--color-text-secondary)]">
-                        {visitor.designation || '—'}
-                      </td>
                       <td className="px-4 py-3.5 align-top">
                         <div className="flex flex-wrap gap-1">
                           {visitor.services.map((service) => (
@@ -342,6 +343,12 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
                             </span>
                           ))}
                         </div>
+                      </td>
+                      <td className="px-4 py-3.5 align-top text-[var(--color-text-secondary)]">
+                        {visitor.custom_service || '—'}
+                      </td>
+                      <td className="px-4 py-3.5 align-top max-w-[220px] truncate text-[var(--color-text-secondary)]">
+                        {visitor.enquiry_message || '—'}
                       </td>
                       <td className="px-4 py-3.5 align-top whitespace-nowrap text-xs text-[var(--color-text-muted)]">
                         {formatVisitorDate(visitor.created_at)}
@@ -384,9 +391,9 @@ export function AdminVisitorsPage({ user }: AdminVisitorsPageProps) {
                   <p className="text-xs text-[var(--color-text-secondary)]">
                     {visitor.mobile_number} · {visitor.email}
                   </p>
-                  {(visitor.company || visitor.designation) && (
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      {[visitor.company, visitor.designation].filter(Boolean).join(' · ')}
+                  {visitor.custom_service && (
+                    <p className="text-xs font-medium text-[var(--color-text-primary)]">
+                      Specified: {visitor.custom_service}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-1 pt-0.5">

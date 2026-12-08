@@ -44,11 +44,25 @@ AVEON_EXISTING_SERVICES = [
         'category': Service.CATEGORY_OPERATIONS,
         'display_order': 6,
     },
+    {
+        'slug': 'software-development',
+        'name': 'Software Development',
+        'description': 'Software Development',
+        'category': Service.CATEGORY_BUILD,
+        'display_order': 7,
+    },
+    {
+        'slug': 'other-services',
+        'name': 'Other Services',
+        'description': 'Custom Specified Service',
+        'category': Service.CATEGORY_OPERATIONS,
+        'display_order': 8,
+    },
 ]
 
 
 class Command(BaseCommand):
-    help = 'Seed the 6 existing Aveon Infotech services.'
+    help = 'Seed Aveon Infotech services.'
 
     def handle(self, *args, **options):
         created_count = 0

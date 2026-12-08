@@ -38,6 +38,7 @@ def _filter_visitors(
             | Q(mobile_number__icontains=term)
             | Q(company__icontains=term)
             | Q(designation__icontains=term)
+            | Q(custom_service__icontains=term)
             | Q(enquiry_message__icontains=term)
             | Q(services__name__icontains=term)
         )
@@ -114,6 +115,17 @@ def admin_me(request):
 @permission_classes([IsAdminUser])
 def admin_dashboard_summary(request):
     total_visitors = Visitor.objects.count()
+    software_dev_visitors = (
+        Visitor.objects.filter(services__slug='software-development')
+        .distinct()
+        .count()
+    )
+    other_services_visitors = (
+        Visitor.objects.filter(services__slug='other-services')
+        .distinct()
+        .count()
+    )
+    notes_visitors = Visitor.objects.exclude(enquiry_message='').count()
     build_visitors = (
         Visitor.objects.filter(services__category=Service.CATEGORY_BUILD)
         .distinct()
@@ -152,6 +164,9 @@ def admin_dashboard_summary(request):
     return Response(
         {
             'total_visitors': total_visitors,
+            'software_dev_visitors': software_dev_visitors,
+            'other_services_visitors': other_services_visitors,
+            'notes_visitors': notes_visitors,
             'build_visitors': build_visitors,
             'operations_visitors': operations_visitors,
             'multi_service_visitors': multi_service_visitors,
@@ -233,7 +248,8 @@ def admin_visitor_export_csv(request):
         'Company',
         'Designation',
         'Interested Services',
-        'Enquiry Message',
+        'Specified Service',
+        'Additional Notes / Enquiry',
         'Consent Given',
         'Registered At (IST)',
     ])
@@ -250,6 +266,7 @@ def admin_visitor_export_csv(request):
             visitor.company,
             visitor.designation,
             services_list,
+            visitor.custom_service,
             visitor.enquiry_message,
             'Yes' if visitor.consent_given else 'No',
             local_dt,

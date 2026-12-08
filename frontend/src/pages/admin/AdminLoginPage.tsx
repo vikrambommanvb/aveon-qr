@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Loader2, Lock } from 'lucide-react';
 import { adminLogin } from '../../api/admin';
 import { ApiError, getAdminToken } from '../../api/client';
-import aveonLogo from '../../assets/aveon-logo.png';
+import aveonInfotechLogo from '../../assets/aveon-infotech-logo.png';
 import { FormField } from '../../components/ui/FormField';
 import { COMPANY_INFO, EVENT_INFO } from '../../data/event';
 
@@ -49,9 +49,9 @@ export function AdminLoginPage() {
       <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-sm)]">
         <div className="mb-6 flex flex-col items-start gap-2">
           <img
-            src={aveonLogo}
+            src={aveonInfotechLogo}
             alt={COMPANY_INFO.name}
-            className="h-7 w-auto object-contain"
+            className="h-9 w-auto object-contain"
           />
           <div>
             <h1 className="text-xl font-semibold text-[var(--color-text-primary)]">

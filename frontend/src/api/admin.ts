@@ -34,6 +34,7 @@ export interface AdminVisitorRecord {
   email: string;
   company: string;
   designation: string;
+  custom_service: string;
   enquiry_message: string;
   consent_given: boolean;
   created_at: string;
@@ -46,6 +47,9 @@ export interface AdminServiceCount extends AdminVisitorService {
 
 export interface AdminSummaryResponse {
   total_visitors: number;
+  software_dev_visitors: number;
+  other_services_visitors: number;
+  notes_visitors: number;
   build_visitors: number;
   operations_visitors: number;
   multi_service_visitors: number;

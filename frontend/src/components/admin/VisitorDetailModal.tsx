@@ -53,22 +53,30 @@ export function VisitorDetailModal({ visitor, onClose }: VisitorDetailModalProps
               {visitor.email}
             </dd>
           </div>
-          <div>
-            <dt className="text-xs text-[var(--color-text-muted)]">
-              Company / Organization
-            </dt>
-            <dd className="font-medium text-[var(--color-text-primary)]">
-              {visitor.company || '—'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[var(--color-text-muted)]">Designation</dt>
-            <dd className="font-medium text-[var(--color-text-primary)]">
-              {visitor.designation || '—'}
-            </dd>
-          </div>
+
+          {(visitor.company || visitor.designation) && (
+            <>
+              <div>
+                <dt className="text-xs text-[var(--color-text-muted)]">
+                  Company / Organization
+                </dt>
+                <dd className="font-medium text-[var(--color-text-primary)]">
+                  {visitor.company || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--color-text-muted)]">Designation</dt>
+                <dd className="font-medium text-[var(--color-text-primary)]">
+                  {visitor.designation || '—'}
+                </dd>
+              </div>
+            </>
+          )}
+
           <div className="sm:col-span-2">
-            <dt className="text-xs text-[var(--color-text-muted)]">Selected Services</dt>
+            <dt className="text-xs text-[var(--color-text-muted)]">
+              Interested Services
+            </dt>
             <dd className="mt-1 flex flex-wrap gap-1.5">
               {visitor.services.map((s) => (
                 <span
@@ -80,12 +88,27 @@ export function VisitorDetailModal({ visitor, onClose }: VisitorDetailModalProps
               ))}
             </dd>
           </div>
+
+          {visitor.custom_service && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-[var(--color-text-muted)]">
+                Specified Service
+              </dt>
+              <dd className="mt-0.5 font-medium text-[var(--color-text-primary)]">
+                {visitor.custom_service}
+              </dd>
+            </div>
+          )}
+
           <div className="sm:col-span-2">
-            <dt className="text-xs text-[var(--color-text-muted)]">Enquiry / Message</dt>
+            <dt className="text-xs text-[var(--color-text-muted)]">
+              Additional Notes / Enquiry
+            </dt>
             <dd className="mt-1 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg)] p-3 text-sm text-[var(--color-text-primary)] whitespace-pre-wrap">
-              {visitor.enquiry_message || 'No enquiry message provided.'}
+              {visitor.enquiry_message || 'No additional notes provided.'}
             </dd>
           </div>
+
           <div className="sm:col-span-2">
             <dt className="text-xs text-[var(--color-text-muted)]">Consent Status</dt>
             <dd className="font-medium text-[var(--color-success)]">

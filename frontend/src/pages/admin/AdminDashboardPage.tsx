@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, GitMerge, Layers, RefreshCw, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  Code2,
+  FileText,
+  LayoutGrid,
+  RefreshCw,
+  Users,
+} from 'lucide-react';
 import {
   fetchAdminSummary,
   type AdminSummaryResponse,
@@ -9,8 +16,8 @@ import {
 } from '../../api/admin';
 import { ApiError } from '../../api/client';
 import { VisitorDetailModal } from '../../components/admin/VisitorDetailModal';
-import { formatVisitorDate } from '../../utils/date';
 import { AdminLayout } from '../../components/layout/AdminLayout';
+import { formatVisitorDate } from '../../utils/date';
 
 interface AdminDashboardPageProps {
   user?: AdminUser;
@@ -105,7 +112,7 @@ export function AdminDashboardPage({ user }: AdminDashboardPageProps) {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
-                Total Unique Visitors
+                Total Visitors
               </span>
               <Users className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
             </div>
@@ -115,87 +122,53 @@ export function AdminDashboardPage({ user }: AdminDashboardPageProps) {
           </Link>
 
           <Link
-            to="/admin/visitors?category=BUILD"
+            to="/admin/visitors?service=software-development"
             className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-border)]"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
-                BUILD Interested
+                Software Development
               </span>
-              <Layers className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+              <Code2 className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
             </div>
             <p className="mt-2 text-2xl font-semibold text-[var(--color-text-primary)]">
-              {summary ? summary.build_visitors : '—'}
+              {summary ? summary.software_dev_visitors : '—'}
             </p>
           </Link>
 
           <Link
-            to="/admin/visitors?category=OPERATIONS"
+            to="/admin/visitors?service=other-services"
             className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--color-border)]"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
-                OPERATIONS Interested
+                Other Services
               </span>
-              <Briefcase className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+              <LayoutGrid
+                className="h-4 w-4 text-[var(--color-text-muted)]"
+                aria-hidden="true"
+              />
             </div>
             <p className="mt-2 text-2xl font-semibold text-[var(--color-text-primary)]">
-              {summary ? summary.operations_visitors : '—'}
+              {summary ? summary.other_services_visitors : '—'}
             </p>
           </Link>
 
           <div className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
-                Multiple-Service Visitors
+                With Notes / Details
               </span>
-              <GitMerge className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+              <FileText
+                className="h-4 w-4 text-[var(--color-text-muted)]"
+                aria-hidden="true"
+              />
             </div>
             <p className="mt-2 text-2xl font-semibold text-[var(--color-text-primary)]">
-              {summary ? summary.multi_service_visitors : '—'}
+              {summary ? summary.notes_visitors : '—'}
             </p>
           </div>
         </div>
-
-        {/* Service-wise Counts */}
-        <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
-              Visitors by Service
-            </h2>
-            <span className="text-xs text-[var(--color-text-muted)]">
-              Click a service to view its visitors
-            </span>
-          </div>
-
-          {isLoading && !summary ? (
-            <p className="text-sm text-[var(--color-text-muted)]">
-              Loading service breakdown...
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {summary?.services.map((service) => (
-                <Link
-                  key={service.slug}
-                  to={`/admin/visitors?service=${service.slug}`}
-                  className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg)] px-3.5 py-3 transition-colors hover:border-[var(--color-border)] hover:bg-[var(--color-surface-muted)]"
-                >
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-                      {service.category}
-                    </p>
-                    <p className="text-sm font-medium text-[var(--color-text-primary)]">
-                      {service.name}
-                    </p>
-                  </div>
-                  <span className="inline-flex min-w-[2.25rem] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-2 py-1 text-sm font-semibold text-[var(--color-text-primary)]">
-                    {service.visitor_count}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
 
         {/* Recent Registrations */}
         <section className="rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
@@ -215,18 +188,19 @@ export function AdminDashboardPage({ user }: AdminDashboardPageProps) {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Mobile</th>
-                  <th className="px-4 py-3">Company</th>
-                  <th className="px-4 py-3">Interested Services</th>
-                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Full Name</th>
+                  <th className="px-4 py-3">Mobile Number</th>
+                  <th className="px-4 py-3">Email Address</th>
+                  <th className="px-4 py-3">Interested Service</th>
+                  <th className="px-4 py-3">Specified Service</th>
+                  <th className="px-4 py-3">Registered At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border-subtle)]">
                 {!summary || summary.recent_visitors.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]"
                     >
                       {isLoading
@@ -244,11 +218,11 @@ export function AdminDashboardPage({ user }: AdminDashboardPageProps) {
                       <td className="px-4 py-3 font-medium text-[var(--color-text-primary)]">
                         {visitor.full_name}
                       </td>
-                      <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                      <td className="px-4 py-3 whitespace-nowrap text-[var(--color-text-secondary)]">
                         {visitor.mobile_number}
                       </td>
                       <td className="px-4 py-3 text-[var(--color-text-secondary)]">
-                        {visitor.company || '—'}
+                        {visitor.email}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
@@ -261,6 +235,9 @@ export function AdminDashboardPage({ user }: AdminDashboardPageProps) {
                             </span>
                           ))}
                         </div>
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                        {visitor.custom_service || '—'}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-xs text-[var(--color-text-muted)]">
                         {formatVisitorDate(visitor.created_at)}

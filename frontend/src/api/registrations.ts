@@ -1,35 +1,11 @@
-import type { RegistrationFormState, ServiceCategory, ServiceItem } from '../types/registration';
+import type { RegistrationFormState } from '../types/registration';
 import { apiRequest } from './client';
-
-interface ApiServiceDto {
-  id: number;
-  slug: string;
-  name: string;
-  description: string;
-  category: ServiceCategory;
-}
-
-interface ServiceListResponse {
-  services: ApiServiceDto[];
-}
 
 export interface SubmitRegistrationResponse {
   id: number;
   full_name: string;
   created_at: string;
   duplicate_prevented: boolean;
-}
-
-export async function fetchServices(): Promise<ServiceItem[]> {
-  const data = await apiRequest<ServiceListResponse>('/api/services/', {
-    method: 'GET',
-  });
-  return data.services.map((item) => ({
-    id: item.slug,
-    name: item.name,
-    description: item.description,
-    category: item.category,
-  }));
 }
 
 export async function submitRegistration(
@@ -44,9 +20,13 @@ export async function submitRegistration(
       email: formState.details.email.trim(),
       company: formState.details.company.trim(),
       designation: formState.details.designation.trim(),
-      enquiry_message: formState.enquiryMessage.trim(),
-      consent_given: formState.consentGiven,
-      service_slugs: formState.selectedServiceIds,
+      custom_service:
+        formState.selectedService === 'other-services'
+          ? formState.customService.trim()
+          : '',
+      enquiry_message: formState.additionalNotes.trim(),
+      consent_given: true,
+      service_slugs: [formState.selectedService],
       submission_token: submissionToken,
     }),
   });

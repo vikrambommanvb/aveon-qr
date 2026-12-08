@@ -31,6 +31,7 @@ class Visitor(models.Model):
     email = models.EmailField()
     company = models.CharField(max_length=150, blank=True, default='')
     designation = models.CharField(max_length=150, blank=True, default='')
+    custom_service = models.CharField(max_length=255, blank=True, default='')
     enquiry_message = models.TextField(blank=True, default='')
     consent_given = models.BooleanField(default=False)
     submission_token = models.UUIDField(null=True, blank=True, unique=True)

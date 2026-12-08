@@ -7,6 +7,8 @@ export interface ServiceItem {
   category: ServiceCategory;
 }
 
+export type PublicServiceChoice = 'software-development' | 'other-services';
+
 export interface VisitorDetails {
   fullName: string;
   mobileNumber: string;
@@ -17,13 +19,14 @@ export interface VisitorDetails {
 
 export interface RegistrationFormState {
   details: VisitorDetails;
-  selectedServiceIds: string[];
-  enquiryMessage: string;
-  consentGiven: boolean;
+  selectedService: PublicServiceChoice;
+  customService: string;
+  additionalNotes: string;
 }
 
-export interface DetailsValidationErrors {
+export interface RegistrationValidationErrors {
   fullName?: string;
   mobileNumber?: string;
   email?: string;
+  customService?: string;
 }

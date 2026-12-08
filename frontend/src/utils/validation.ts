@@ -1,9 +1,15 @@
-import type { DetailsValidationErrors, VisitorDetails } from '../types/registration';
+import type {
+  RegistrationFormState,
+  RegistrationValidationErrors,
+} from '../types/registration';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateVisitorDetails(details: VisitorDetails): DetailsValidationErrors {
-  const errors: DetailsValidationErrors = {};
+export function validateRegistrationForm(
+  formState: RegistrationFormState
+): RegistrationValidationErrors {
+  const errors: RegistrationValidationErrors = {};
+  const { details, selectedService, customService } = formState;
 
   if (!details.fullName.trim()) {
     errors.fullName = 'Please enter your full name.';
@@ -22,6 +28,10 @@ export function validateVisitorDetails(details: VisitorDetails): DetailsValidati
     errors.email = 'Please enter your email address.';
   } else if (!EMAIL_REGEX.test(details.email.trim())) {
     errors.email = 'Enter a valid email address.';
+  }
+
+  if (selectedService === 'other-services' && !customService.trim()) {
+    errors.customService = "Please specify the service you're interested in.";
   }
 
   return errors;

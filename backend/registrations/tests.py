@@ -13,11 +13,11 @@ class RegistrationApiTests(APITestCase):
     def setUp(self):
         call_command('seed_services')
 
-    def test_service_list_returns_exact_six_services(self):
+    def test_service_list_returns_seeded_services(self):
         response = self.client.get(reverse('api-services'))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         services = response.data['services']
-        self.assertEqual(len(services), 6)
+        self.assertEqual(len(services), 8)
         self.assertEqual(
             [s['slug'] for s in services],
             [
@@ -27,8 +27,44 @@ class RegistrationApiTests(APITestCase):
                 'order-management-system',
                 'warehouse-management-system',
                 'offshore-team',
+                'software-development',
+                'other-services',
             ],
         )
+
+    def test_other_services_requires_custom_service_and_persists_notes(self):
+        missing_custom = self.client.post(
+            reverse('api-register-visitor'),
+            {
+                'full_name': 'Divya R',
+                'mobile_number': '9876543211',
+                'email': 'divya@example.com',
+                'consent_given': True,
+                'service_slugs': ['other-services'],
+            },
+            format='json',
+        )
+        self.assertEqual(missing_custom.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('custom_service', missing_custom.data)
+
+        valid_res = self.client.post(
+            reverse('api-register-visitor'),
+            {
+                'full_name': 'Divya R',
+                'mobile_number': '9876543211',
+                'email': 'divya@example.com',
+                'consent_given': True,
+                'service_slugs': ['other-services'],
+                'custom_service': 'Cloud migration consulting',
+                'enquiry_message': 'Need timeline estimate.',
+            },
+            format='json',
+        )
+        self.assertEqual(valid_res.status_code, status.HTTP_201_CREATED)
+        visitor = Visitor.objects.get(id=valid_res.data['id'])
+        self.assertEqual(visitor.custom_service, 'Cloud migration consulting')
+        self.assertIn('Specified Service: Cloud migration consulting', visitor.enquiry_message)
+        self.assertIn('Need timeline estimate.', visitor.enquiry_message)
 
     def test_register_visitor_success_and_duplicate_token_protection(self):
         token = str(uuid.uuid4())

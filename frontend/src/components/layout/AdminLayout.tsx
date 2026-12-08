@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Briefcase,
+  Code2,
   LayoutDashboard,
-  Layers,
+  LayoutGrid,
   LogOut,
   Menu,
   QrCode,
@@ -11,8 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { adminLogout, type AdminUser } from '../../api/admin';
-import aveonLogo from '../../assets/aveon-logo.png';
-import { AVEON_SERVICES, COMPANY_INFO, EVENT_INFO } from '../../data/event';
+import aveonInfotechLogo from '../../assets/aveon-infotech-logo.png';
+import { COMPANY_INFO, EVENT_INFO } from '../../data/event';
 
 interface AdminLayoutProps {
   user?: AdminUser;
@@ -29,18 +29,14 @@ export function AdminLayout({ user, children }: AdminLayoutProps) {
   const activeCategory = searchParams.get('category') ?? '';
   const activeService = searchParams.get('service') ?? '';
 
-  const buildServices = AVEON_SERVICES.filter((s) => s.category === 'BUILD');
-  const operationsServices = AVEON_SERVICES.filter((s) => s.category === 'OPERATIONS');
-
   const isDashboard = location.pathname === '/admin';
   const isAllVisitors =
     location.pathname === '/admin/visitors' && !activeCategory && !activeService;
-  const isBuildCategory =
-    location.pathname === '/admin/visitors' && activeCategory === 'BUILD' && !activeService;
-  const isOperationsCategory =
+  const isSoftwareDev =
     location.pathname === '/admin/visitors' &&
-    activeCategory === 'OPERATIONS' &&
-    !activeService;
+    activeService === 'software-development';
+  const isOtherServices =
+    location.pathname === '/admin/visitors' && activeService === 'other-services';
   const isQrPage = location.pathname === '/admin/qr';
 
   const handleSignOut = async () => {
@@ -57,31 +53,19 @@ export function AdminLayout({ user, children }: AdminLayoutProps) {
         : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]'
     }`;
 
-  const subLinkClass = (active: boolean) =>
-    `block rounded-[var(--radius-md)] py-1.5 pl-8 pr-3 text-xs font-medium transition-colors ${
-      active
-        ? 'bg-[var(--color-surface-selected)] text-[var(--color-primary)] font-semibold'
-        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]'
-    }`;
-
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div className="flex flex-col gap-5">
         <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-4 py-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-col gap-1">
             <img
-              src={aveonLogo}
+              src={aveonInfotechLogo}
               alt={COMPANY_INFO.name}
-              className="h-6 w-auto object-contain"
+              className="h-8 w-auto object-contain object-left"
             />
-            <div>
-              <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                {COMPANY_INFO.name}
-              </p>
-              <p className="text-[11px] text-[var(--color-text-muted)]">
-                PSG Products 2026
-              </p>
-            </div>
+            <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
+              PSG Products 2026 · Admin
+            </p>
           </div>
           <button
             type="button"
@@ -112,55 +96,27 @@ export function AdminLayout({ user, children }: AdminLayoutProps) {
             <span>All Visitors</span>
           </Link>
 
-          <div className="mt-3 flex flex-col gap-1">
-            <Link
-              to="/admin/visitors?category=BUILD"
-              onClick={() => setMobileMenuOpen(false)}
-              className={navLinkClass(isBuildCategory)}
-            >
-              <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>BUILD</span>
-            </Link>
-            <div className="flex flex-col gap-0.5">
-              {buildServices.map((service) => (
-                <Link
-                  key={service.id}
-                  to={`/admin/visitors?service=${service.id}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={subLinkClass(
-                    location.pathname === '/admin/visitors' && activeService === service.id
-                  )}
-                >
-                  {service.name}
-                </Link>
-              ))}
-            </div>
+          <div className="mt-3 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            Interested Services
           </div>
 
-          <div className="mt-2 flex flex-col gap-1">
-            <Link
-              to="/admin/visitors?category=OPERATIONS"
-              onClick={() => setMobileMenuOpen(false)}
-              className={navLinkClass(isOperationsCategory)}
-            >
-              <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>OPERATIONS</span>
-            </Link>
-            <div className="flex flex-col gap-0.5">
-              {operationsServices.map((service) => (
-                <Link
-                  key={service.id}
-                  to={`/admin/visitors?service=${service.id}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={subLinkClass(
-                    location.pathname === '/admin/visitors' && activeService === service.id
-                  )}
-                >
-                  {service.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+          <Link
+            to="/admin/visitors?service=software-development"
+            onClick={() => setMobileMenuOpen(false)}
+            className={navLinkClass(isSoftwareDev)}
+          >
+            <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Software Development</span>
+          </Link>
+
+          <Link
+            to="/admin/visitors?service=other-services"
+            onClick={() => setMobileMenuOpen(false)}
+            className={navLinkClass(isOtherServices)}
+          >
+            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Other Services</span>
+          </Link>
 
           <div className="mt-3 border-t border-[var(--color-border-subtle)] pt-3">
             <Link
@@ -233,9 +189,9 @@ export function AdminLayout({ user, children }: AdminLayoutProps) {
               <Menu className="h-5 w-5" />
             </button>
             <img
-              src={aveonLogo}
+              src={aveonInfotechLogo}
               alt={COMPANY_INFO.name}
-              className="h-5 w-auto object-contain"
+              className="h-7 w-auto object-contain"
             />
           </div>
           <span className="text-xs text-[var(--color-text-muted)]">
