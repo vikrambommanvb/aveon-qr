@@ -29,7 +29,7 @@ const INITIAL_STATE: RegistrationFormState = {
     company: '',
     designation: '',
   },
-  selectedService: 'software-development',
+  selectedService: null,
   customService: '',
   additionalNotes: '',
 };
@@ -307,6 +307,9 @@ export function RegistrationPage() {
               <fieldset className="flex flex-col gap-2.5 pt-0.5">
                 <legend className="mb-1.5 text-sm font-semibold text-[var(--color-text-primary)]">
                   Interested Services
+                  <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                    *
+                  </span>
                 </legend>
 
                 {SERVICE_OPTIONS.map(({ id, label, icon: Icon }) => {
@@ -349,6 +352,15 @@ export function RegistrationPage() {
                     </button>
                   );
                 })}
+
+                {errors.selectedService && (
+                  <p
+                    role="alert"
+                    className="text-xs font-medium text-[var(--color-error)]"
+                  >
+                    {errors.selectedService}
+                  </p>
+                )}
               </fieldset>
 
               {/* Conditional Input when Other Services is selected */}

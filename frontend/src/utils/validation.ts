@@ -30,7 +30,9 @@ export function validateRegistrationForm(
     errors.email = 'Enter a valid email address.';
   }
 
-  if (selectedService === 'other-services' && !customService.trim()) {
+  if (!selectedService) {
+    errors.selectedService = 'Please select a service you are interested in.';
+  } else if (selectedService === 'other-services' && !customService.trim()) {
     errors.customService = "Please specify the service you're interested in.";
   }
 

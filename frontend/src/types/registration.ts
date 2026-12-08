@@ -19,7 +19,7 @@ export interface VisitorDetails {
 
 export interface RegistrationFormState {
   details: VisitorDetails;
-  selectedService: PublicServiceChoice;
+  selectedService: PublicServiceChoice | null;
   customService: string;
   additionalNotes: string;
 }
@@ -28,5 +28,6 @@ export interface RegistrationValidationErrors {
   fullName?: string;
   mobileNumber?: string;
   email?: string;
+  selectedService?: string;
   customService?: string;
 }

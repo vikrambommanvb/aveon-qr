@@ -26,7 +26,7 @@ export async function submitRegistration(
           : '',
       enquiry_message: formState.additionalNotes.trim(),
       consent_given: true,
-      service_slugs: [formState.selectedService],
+      service_slugs: formState.selectedService ? [formState.selectedService] : [],
       submission_token: submissionToken,
     }),
   });
