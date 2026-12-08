@@ -4,26 +4,34 @@ import type { AdminUser } from '../../api/admin';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { FormField } from '../../components/ui/FormField';
 import {
+  DEFAULT_PUBLIC_REGISTRATION_URL,
   generateBrandedQrPngDataUrl,
   generateBrandedQrSvg,
-  validatePublicQrUrl,
+  resolvePublicQrUrl,
 } from '../../utils/qr';
 
 interface AdminQrPageProps {
   user?: AdminUser;
 }
 
+function getInitialTargetUrl(): string {
+  const envUrl = (import.meta.env.VITE_PUBLIC_REGISTRATION_URL ?? '').trim();
+  if (!envUrl || envUrl.includes('://', envUrl.indexOf('://') + 3)) {
+    return DEFAULT_PUBLIC_REGISTRATION_URL;
+  }
+  const { resolvedUrl, error } = resolvePublicQrUrl(envUrl, DEFAULT_PUBLIC_REGISTRATION_URL);
+  return error ? DEFAULT_PUBLIC_REGISTRATION_URL : resolvedUrl;
+}
+
 export function AdminQrPage({ user }: AdminQrPageProps) {
-  const [targetUrl, setTargetUrl] = useState(
-    import.meta.env.VITE_PUBLIC_REGISTRATION_URL ?? ''
-  );
+  const [targetUrl, setTargetUrl] = useState<string>(getInitialTargetUrl);
   const [previewPngUrl, setPreviewPngUrl] = useState<string | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const trimmedUrl = targetUrl.trim();
-  const urlError = trimmedUrl ? validatePublicQrUrl(trimmedUrl) : null;
-  const isValidPublicUrl = Boolean(trimmedUrl) && urlError === null;
+  const configuredBaseUrl = getInitialTargetUrl();
+  const { resolvedUrl, error: urlError } = resolvePublicQrUrl(targetUrl, configuredBaseUrl);
+  const isValidPublicUrl = Boolean(resolvedUrl) && urlError === null;
 
   useEffect(() => {
     if (!isValidPublicUrl) {
@@ -31,7 +39,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
     }
 
     let active = true;
-    generateBrandedQrPngDataUrl(trimmedUrl, 1024)
+    generateBrandedQrPngDataUrl(resolvedUrl, 1024)
       .then((dataUrl) => {
         if (active) {
           setPreviewPngUrl(dataUrl);
@@ -48,7 +56,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
     return () => {
       active = false;
     };
-  }, [isValidPublicUrl, trimmedUrl]);
+  }, [isValidPublicUrl, resolvedUrl]);
 
   const displayedPreviewUrl = isValidPublicUrl ? previewPngUrl : null;
   const canDownload = isValidPublicUrl && !isDownloading;
@@ -57,7 +65,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
     if (!canDownload) return;
     setIsDownloading(true);
     try {
-      const dataUrl = await generateBrandedQrPngDataUrl(targetUrl.trim(), 1024);
+      const dataUrl = await generateBrandedQrPngDataUrl(resolvedUrl, 1024);
       const link = document.createElement('a');
       link.href = dataUrl;
       link.download = 'aveon-psg2026-qr.png';
@@ -73,7 +81,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
     if (!canDownload) return;
     setIsDownloading(true);
     try {
-      const svgContent = await generateBrandedQrSvg(targetUrl.trim());
+      const svgContent = await generateBrandedQrSvg(resolvedUrl);
       const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -108,11 +116,11 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
               label="Public Registration URL"
               required
               type="url"
-              placeholder="https://your-deployed-domain.com/"
-              hint="Must point to the public deployed registration URL (never localhost)."
+              placeholder={DEFAULT_PUBLIC_REGISTRATION_URL}
+              hint="Enter an absolute https:// URL or a relative path (never localhost)."
               value={targetUrl}
               onChange={(e) => setTargetUrl(e.target.value)}
-              error={urlError ?? generationError ?? undefined}
+              error={(targetUrl.trim() ? urlError : null) ?? generationError ?? undefined}
             />
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -146,7 +154,7 @@ export function AdminQrPage({ user }: AdminQrPageProps) {
                   className="h-72 w-72 sm:h-80 sm:w-80 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-white p-2 object-contain"
                 />
                 <p className="max-w-xs break-all text-xs text-[var(--color-text-muted)]">
-                  {trimmedUrl}
+                  {resolvedUrl}
                 </p>
               </div>
             ) : (

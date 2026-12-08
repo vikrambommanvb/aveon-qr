@@ -3,6 +3,7 @@ import aveonSymbolUrl from '../assets/aveon-symbol.png';
 
 const LOCALHOST_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1']);
 const QUIET_ZONE_MODULES = 4;
+export const DEFAULT_PUBLIC_REGISTRATION_URL = 'https://expo.aveoninfotech.com/';
 
 interface SymbolMetrics {
   drawW: number;
@@ -11,28 +12,69 @@ interface SymbolMetrics {
   drawY: number;
 }
 
-export function validatePublicQrUrl(rawUrl: string): string | null {
+function getConfiguredBaseUrl(configuredUrl?: string): string {
+  const candidate = (configuredUrl ?? '').trim();
+  if (!candidate || candidate.includes('://', candidate.indexOf('://') + 3)) {
+    return DEFAULT_PUBLIC_REGISTRATION_URL;
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      !LOCALHOST_HOSTNAMES.has(parsed.hostname.toLowerCase())
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall back to default public URL
+  }
+  return DEFAULT_PUBLIC_REGISTRATION_URL;
+}
+
+export function resolvePublicQrUrl(
+  rawUrl: string,
+  configuredBaseUrl?: string
+): { resolvedUrl: string; error: string | null } {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
-    return 'Please enter the deployed registration URL.';
+    return { resolvedUrl: '', error: 'Please enter the deployed registration URL.' };
   }
 
   let parsed: URL;
   try {
-    parsed = new URL(trimmed);
+    if (/^https?:\/\//i.test(trimmed)) {
+      // Complete HTTP/HTTPS URL: always treat as absolute, never prepend origin or base URL
+      parsed = new URL(trimmed);
+    } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+      return { resolvedUrl: '', error: 'URL must start with https:// or http://.' };
+    } else {
+      // Relative path: resolve against the configured public registration base URL
+      const base = getConfiguredBaseUrl(configuredBaseUrl);
+      parsed = new URL(trimmed, base);
+    }
   } catch {
-    return 'Enter a valid URL (for example: https://register.aveoninfotech.com/).';
+    return {
+      resolvedUrl: '',
+      error: `Enter a valid URL (for example: ${DEFAULT_PUBLIC_REGISTRATION_URL}).`,
+    };
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return 'URL must start with https:// or http://.';
+    return { resolvedUrl: '', error: 'URL must start with https:// or http://.' };
   }
 
   if (LOCALHOST_HOSTNAMES.has(parsed.hostname.toLowerCase())) {
-    return 'QR code URL cannot point to localhost. Enter the public deployed URL.';
+    return {
+      resolvedUrl: '',
+      error: 'QR code URL cannot point to localhost. Enter the public deployed URL.',
+    };
   }
 
-  return null;
+  return { resolvedUrl: parsed.toString(), error: null };
+}
+
+export function validatePublicQrUrl(rawUrl: string): string | null {
+  return resolvePublicQrUrl(rawUrl).error;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
